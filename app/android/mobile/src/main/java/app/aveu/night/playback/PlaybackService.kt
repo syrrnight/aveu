@@ -243,29 +243,6 @@ const val ACTION_COMMIT_RADIO_QUEUE = "app.aveu.night.action.COMMIT_RADIO_QUEUE"
 const val ACTION_UPGRADE_QUALITY = "app.aveu.night.action.UPGRADE_QUALITY"
 
 /**
- * App-side gate for explicit quality retries.
- *
- * Automatic upgrades never pass through this object. Returning the remaining
- * wait rather than a Boolean gives the log enough information to distinguish
- * a deliberate throttle from a search which failed to start.
- */
-internal class ManualUpgradeThrottle(private val cooldownMs: Long) {
-    private var lastAcceptedAtMs: Long? = null
-
-    @Synchronized
-    fun tryAcquire(nowMs: Long): Long {
-        val previous = lastAcceptedAtMs
-        if (previous != null) {
-            val remaining = cooldownMs - (nowMs - previous)
-            if (remaining > 0) return remaining
-        }
-        lastAcceptedAtMs = nowMs
-        return 0L
-    }
-}
-
-
-/**
  * Session command marking the span of a queue drag in the UI — see
  * [PartySync.beginQueueDrag]. Dragging a queue row sends a [Player.moveMediaItem]
  * per neighbour it crosses, same as before; what this brackets is only the
@@ -312,11 +289,6 @@ private const val ALIGNMENT_HEAD_TIMEOUT_MS = 20_000L
  * second.
  */
 private const val ALIGNMENT_MEASURE_TIMEOUT_MS = 30_000L
-
-private fun Song.canStartStation(): Boolean =
-    videoId.isNotBlank() &&
-        !videoId.startsWith("content://") &&
-        !videoId.startsWith("file://")
 
 /**
  * Background playback via Media3. A [MediaLibraryService] gives us the media
@@ -10797,95 +10769,3 @@ private open class FfmpegFallbackRenderersFactory(context: Context) : DefaultRen
         out.add(FfmpegAudioRenderer(eventHandler, eventListener, audioSink))
     }
 }
-
-/**
- * [selector] with no decoders for ALAC or AC-4, so `MediaCodecAudioRenderer`
- * reports them unsupported and the track selector hands them to FFmpeg —
- * unless this build's FFmpeg cannot decode one (an ABI it was not built for),
- * where a vendor codec is still better than none. Wraps rather than replaces,
- * so a subclass's own selector (the FLAC one) keeps working underneath.
- *
- * AC-4 joins ALAC for the same reason: the platform decoders that claim it
- * misbehave mid-track, and a codec that fails mid-playback is never retried
- * on the next renderer.
- */
-private fun withoutUnreliablePlatformDecoders(selector: MediaCodecSelector) =
-    MediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
-        val ffmpegFirst = when (mimeType) {
-            MimeTypes.AUDIO_ALAC -> ffmpegDecodesAlac
-            MimeTypes.AUDIO_AC4 -> ffmpegDecodesAc4
-            else -> false
-        }
-        if (ffmpegFirst) {
-            emptyList()
-        } else {
-            selector.getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
-        }
-    }
-
-/**
- * Asked once per process, and only when such a track is first looked at: the
- * native library then loads on the playback thread, as it did before, rather
- * than on the main thread while a player is built.
- */
-private val ffmpegDecodesAlac by lazy { FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_ALAC) }
-private val ffmpegDecodesAc4 by lazy { FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_AC4) }
-
-/**
- * Every lyric setting the service's lyrics depend on, emitting once per real
- * change. The order and the syllable preference pick a different answer from
- * the same providers, so each of them is a reload as much as the switch is.
- */
-internal fun lyricsSettingChanges(
-    synced: Flow<Boolean>,
-    sources: Flow<Set<LyricsSource>>,
-    order: Flow<List<LyricsSource>>,
-    prioritizeSyllableSync: Flow<Boolean>,
-): Flow<List<Any>> = combine(synced, sources, order, prioritizeSyllableSync) { s, src, o, p ->
-    listOf(s, src, o, p)
-}.distinctUntilChanged()
-
-/** The session wrapper when present, because it routes pause to the active speaker. */
-internal fun sleepPauseTarget(sessionPlayer: Player?, localPlayer: Player?): Player? = sessionPlayer ?: localPlayer
-
-/** A valid index even when the player is empty. */
-internal fun safeCurrentIndex(current: Int, count: Int): Int =
-    if (count <= 0) 0 else current.coerceIn(0, count - 1)
-
-/** Version swaps are local-only; a remote speaker would be left playing the old cut. */
-internal fun shouldDeferVersionSwap(remoteSpeakerActive: Boolean): Boolean = remoteSpeakerActive
-
-/** Releases old focus owners before starting the replacement player. */
-internal fun retireThenStart(oldActive: ExoPlayer, oldSpare: ExoPlayer, newActive: ExoPlayer, playWhenReady: Boolean) {
-    oldActive.release()
-    oldSpare.release()
-    newActive.playWhenReady = playWhenReady
-}
-
-/** System/companion controllers that legitimately drive the media session. */
-private val TRUSTED_CONTROLLER_PACKAGES = setOf(
-    "android",
-    "com.android.systemui",
-    "com.android.bluetooth",
-    "com.google.android.gms",
-    "com.google.android.googlequicksearchbox",
-    "com.google.android.projection.gearhead",
-)
-
-/**
- * Only this app, its system media surfaces, and the automotive/assistant
- * controllers may connect. A random installed app must not be able to browse
- * the library or send transport/custom commands.
- */
-internal fun isControllerAllowed(
-    packageName: String,
-    ownPackage: String,
-    trusted: Boolean,
-    automotive: Boolean,
-    autoCompanion: Boolean,
-): Boolean = packageName == ownPackage ||
-    trusted ||
-    automotive ||
-    autoCompanion ||
-    packageName in TRUSTED_CONTROLLER_PACKAGES
-
