@@ -12,6 +12,9 @@ use crate::model::{self, Card, Shelf, Target, Thumb, Track, sized};
 use crate::stream::{self, Shared};
 use crate::{hires, innertube, jsc, webmusic, ytdlp, ytm, ytmapi};
 
+mod quality;
+pub use quality::DownloadQuality;
+
 pub enum Req {
     Home(Option<String>),
     HomeMore(String),
@@ -505,48 +508,6 @@ pub struct Backend {
     offline_only: Arc<std::sync::atomic::AtomicBool>,
     youtube_disabled: Arc<std::sync::atomic::AtomicBool>,
     download_quality: Arc<std::sync::RwLock<DownloadQuality>>,
-}
-
-#[derive(Clone, Copy, Default, Eq, PartialEq)]
-pub enum DownloadQuality {
-    Standard,
-    #[default]
-    High,
-    Lossless,
-}
-
-impl DownloadQuality {
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Standard => "Standard",
-            Self::High => "High",
-            Self::Lossless => "Lossless",
-        }
-    }
-
-    pub fn from_label(value: Option<&str>) -> Self {
-        match value {
-            Some("Standard") => Self::Standard,
-            Some("Lossless") => Self::Lossless,
-            _ => Self::High,
-        }
-    }
-
-    fn fallback_order(self) -> &'static [Self] {
-        match self {
-            Self::Standard => &[Self::Standard],
-            Self::High => &[Self::High, Self::Standard],
-            Self::Lossless => &[Self::Lossless, Self::High, Self::Standard],
-        }
-    }
-
-    fn accepts(self, info: &hires::Info) -> bool {
-        match self {
-            Self::Standard => !info.lossless() && info.bitrate_kbps.is_some_and(|rate| rate <= 128),
-            Self::High => !info.lossless(),
-            Self::Lossless => info.lossless(),
-        }
-    }
 }
 
 impl Backend {
@@ -2228,22 +2189,6 @@ mod explore_tests {
         assert!(allowed_during_offline(&Req::LocalMusic(PathBuf::new())));
         assert!(!allowed_during_offline(&Req::Home(None)));
         assert!(!allowed_during_offline(&Req::Search("query".into())));
-    }
-
-    #[test]
-    fn download_quality_falls_back_only_to_lower_rungs() {
-        assert_eq!(
-            DownloadQuality::Lossless.fallback_order().iter().map(|quality| quality.label()).collect::<Vec<_>>(),
-            ["Lossless", "High", "Standard"],
-        );
-        assert_eq!(
-            DownloadQuality::High.fallback_order().iter().map(|quality| quality.label()).collect::<Vec<_>>(),
-            ["High", "Standard"],
-        );
-        assert_eq!(
-            DownloadQuality::Standard.fallback_order().iter().map(|quality| quality.label()).collect::<Vec<_>>(),
-            ["Standard"],
-        );
     }
 
     #[test]
