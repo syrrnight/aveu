@@ -62,7 +62,7 @@ jobs:
       - run: chmod +x gradlew
 
       - name: Tests
-        run: ./gradlew :app:testDevDebugUnitTest :tv:testDevDebugUnitTest :shared:jvmTest
+        run: ./gradlew :app:testDevDebugUnitTest :tv:testDevDebugUnitTest :shared:jvmTest :sharedUi:jvmTest
 
       - name: Build the dev APK
         run: ./gradlew :app:assembleDevDebug :tv:assembleDevDebug

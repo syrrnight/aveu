@@ -74,11 +74,8 @@ object TopPicks {
         More(recommendations(recommended + fallback, seen), seeds.toSet())
     }
 
-    internal fun recommendations(tracks: List<Song>, seen: Set<String>): List<TopPick> = tracks.distinctBy(Song::videoId)
-        .filterNot { it.videoId in seen || it.videoId.isBlank() || AiMusicFilter.shouldHide(it) }.shuffled().take(24).map { song ->
-            TopPick(kind = TopPickKind.RECOMMENDATION, title = song.title, subtitle = song.artist,
-                images = listOfNotNull(song.thumbnailUrl), watch = WatchTarget("RDAMVM${song.videoId}", song.videoId))
-        }
+    internal fun recommendations(tracks: List<Song>, seen: Set<String>): List<TopPick> =
+        topPickRecommendations(tracks, seen)
 
     /**
      * What this app knows about the listener's taste without asking YouTube:

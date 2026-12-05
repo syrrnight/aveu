@@ -4377,11 +4377,6 @@ internal suspend fun <T : Any> retryingOrNull(waitsMs: LongArray, attempt: suspe
 }
 
 /**
- * What one lyrics lookup for the playing track was made under. The order and
- * the syllable preference pick a different answer from the same providers, so
- * a change in either is a new lookup, as switching a source on or off is.
- */
-/**
  * The in-memory listener cache is partitioned by identity.
  *
  * The account id comes first and the profile after it, so an account's entries are
@@ -4394,6 +4389,7 @@ internal fun listenerCacheKey(accountId: String, profileId: String): String = "$
 internal fun listenerCacheKeysOf(keys: Collection<String>, accountId: String): List<String> =
     keys.filter { key -> key.startsWith("$accountId:") }
 
+/** Identifies every preference that changes the result of a lyrics lookup. */
 internal fun lyricsLookupKey(
     videoId: String,
     sources: Set<LyricsSource>,

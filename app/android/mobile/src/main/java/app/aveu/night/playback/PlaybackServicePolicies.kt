@@ -48,6 +48,7 @@ internal fun withoutUnreliablePlatformDecoders(selector: MediaCodecSelector) =
         }
     }
 
+/** Keep native capability probes lazy so player construction does not load FFmpeg on the UI thread. */
 private val ffmpegDecodesAlac by lazy { FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_ALAC) }
 private val ffmpegDecodesAc4 by lazy { FfmpegLibrary.supportsFormat(MimeTypes.AUDIO_AC4) }
 

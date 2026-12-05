@@ -20,7 +20,7 @@ Run the commands for the parts you touched. Use `gradlew.bat` in PowerShell.
 
 | Area | Directory | Commands |
 | --- | --- | --- |
-| Android and TV · JDK 17, Android SDK | `app/android` | `./gradlew :app:testDevDebugUnitTest :tv:testDevDebugUnitTest :shared:jvmTest` and `./gradlew :app:assembleDevDebug :tv:assembleDevDebug` |
+| Android and TV · JDK 17, Android SDK | `app/android` | `./gradlew :app:testDevDebugUnitTest :tv:testDevDebugUnitTest :shared:jvmTest :sharedUi:jvmTest` and `./gradlew :app:assembleDevDebug :tv:assembleDevDebug` |
 | Desktop · Rust and a native toolchain | Repository root | `cargo test --locked --manifest-path app/desktop/Cargo.toml` and `cargo build --locked --release --manifest-path app/desktop/Cargo.toml` |
 | Web player and extension · Node.js 22+ and pnpm | `app/web` | `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, and `pnpm build` |
 | Listen Together · Node.js and npm | `core/listen-together` | `npm ci` and `npm test` |
