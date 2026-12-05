@@ -5,7 +5,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from tests_e2e.conftest import (
+from e2e_tests.conftest import (
     DEFAULT_PATH_SECRET,
     IsolatedUvicornServer,
     PlaywrightWorker,

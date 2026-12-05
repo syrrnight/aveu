@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 import httpx
 import pytest
 
-from tests_e2e.conftest import (
+from e2e_tests.conftest import (
     DEFAULT_ADMIN_SECRET,
     DEFAULT_PATH_SECRET,
     DEFAULT_STATS_TOKEN,

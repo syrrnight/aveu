@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tests_e2e.conftest import (
+from e2e_tests.conftest import (
     DEFAULT_STATS_TOKEN,
     IsolatedUvicornServer,
     PlaywrightWorker,
