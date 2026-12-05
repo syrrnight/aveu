@@ -337,7 +337,6 @@ fun SearchScreen(
                             is SearchResult.TopTrack -> row.song
                             is SearchResult.Track -> row.song
                             is SearchResult.Browse -> null
-                            else -> null
                         } }
                     val playable = tracks.filterNot(isBlocked)
                     val isCurrentRow = playingRowMatcher(tracks, currentSong)

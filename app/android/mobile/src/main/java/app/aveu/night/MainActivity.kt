@@ -1856,7 +1856,7 @@ private fun AveuApp(
             scope.launch {
                 val songs = TopPicks.queue(pick).getOrNull().orEmpty()
                 if (request != playRequestGeneration) return@launch
-                val activeController = controller ?: return@launch
+                val activeController = controller
                 if (songs.isEmpty()) {
                     Toast.makeText(context, R.string.couldnt_load_tracks, Toast.LENGTH_SHORT).show()
                     return@launch
@@ -3830,7 +3830,7 @@ private fun AveuApp(
                                 },
                                 onBrowseClick = { item ->
                                     viewModel.recordEntity(SearchHistoryEntity(
-                                        id = item.browseId ?: "",
+                                        id = item.browseId,
                                         title = item.title,
                                         subtitle = item.subtitle.ifBlank { "" },
                                         artworkUrl = item.thumbnailUrl,
@@ -4136,7 +4136,7 @@ private fun AveuApp(
                         AppRoute.EqualizerPresets -> stringResource(R.string.equalizer_preset)
                         AppRoute.Replay -> stringResource(R.string.replay)
                         null -> when {
-                            detail != null && detailActiveShelf != null -> detailActiveShelf?.title.orEmpty()
+                            detail != null && detailActiveShelf != null -> detailActiveShelf.title.orEmpty()
                             detail != null -> detail.title
                             selectedMoodGenre != null -> selectedMoodGenre?.title.orEmpty()
                             else -> tabs[selectedTab].let {
@@ -4756,7 +4756,6 @@ private fun AveuApp(
                     val original = convertedFromVideo
                     val originalAudio = convertedFromAudio
                     when {
-                        c == null -> Unit
                         original != null && (
                             convertedAudioId == song.videoId ||
                                 convertedAudioId == versionEffectiveSong.videoId ||
@@ -4972,7 +4971,7 @@ private fun AveuApp(
                     controller?.currentMediaItem?.mediaId == song.videoId
                 ) {
                     {
-                        controller?.revertToOriginal()
+                        controller.revertToOriginal()
                         songActions = null
                     }
                 } else {
@@ -5688,7 +5687,7 @@ private fun AveuApp(
                     },
                 onExportToSpotify = if (
                     SpotifyPlaylistExport.isConfigured &&
-                        remote && target.browseId?.startsWith(SPOTIFY_PAGE_PREFIX) != true &&
+                        remote && !target.browseId.startsWith(SPOTIFY_PAGE_PREFIX) &&
                         target.type in setOf(BrowseType.ALBUM, BrowseType.PLAYLIST)
                 ) {
                     act { songs -> spotifyExportTarget = target.title to songs }
