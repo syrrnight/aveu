@@ -43,6 +43,7 @@ import app.aveu.night.data.lyrics.LyricsSource
 import app.aveu.night.data.settings.AppSettings
 import app.aveu.night.data.settings.LibraryChangeKind
 import app.aveu.night.data.settings.PendingLibraryChange
+import app.aveu.night.data.settings.belongsToListener
 import app.aveu.night.data.settings.PendingLibraryChanges
 import app.aveu.night.data.settings.LOCAL_ONLY_LIKED_BROWSE_ID
 import app.aveu.night.data.settings.applyPendingLibraryChanges
@@ -130,9 +131,6 @@ import java.util.concurrent.atomic.AtomicLong
 
 /** What the Search tab searches: YouTube Music, or the Local Music folder on this device. */
 enum class SearchSource { ALL, LIBRARY, ADDONS }
-
-private fun PendingLibraryChange.belongsToListener(accountId: String?, profileId: String?): Boolean =
-    accountId == null || (this.accountId == accountId && this.profileId == profileId)
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 

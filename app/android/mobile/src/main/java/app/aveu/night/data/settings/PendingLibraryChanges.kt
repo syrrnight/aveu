@@ -38,6 +38,9 @@ data class PendingLibraryChange(
     val collection: String? = null,
 )
 
+internal fun PendingLibraryChange.belongsToListener(accountId: String?, profileId: String?): Boolean =
+    accountId == null || (this.accountId == accountId && this.profileId == profileId)
+
 internal data class PendingLibrarySyncState(
     val localOnly: Boolean,
     val signedIn: Boolean,

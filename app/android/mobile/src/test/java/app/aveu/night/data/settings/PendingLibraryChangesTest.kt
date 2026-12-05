@@ -5,6 +5,18 @@ import org.junit.Test
 
 class PendingLibraryChangesTest {
     @Test
+    fun pendingChangeScopeMatchesAccountAndProfileUnlessUnassigned() {
+        val change = PendingLibraryChange(
+            LibraryChangeKind.LIKE, "song", "LIKE", "video", "account", "profile",
+        )
+
+        assertEquals(true, change.belongsToListener("account", "profile"))
+        assertEquals(false, change.belongsToListener("account", "other-profile"))
+        assertEquals(false, change.belongsToListener("other-account", "profile"))
+        assertEquals(true, change.belongsToListener(null, null))
+    }
+
+    @Test
     fun replacesEarlierValueForSameAccountEntity() {
         val first = PendingLibraryChange(LibraryChangeKind.RELEASE, "album", "true", "playlist", "account")
         val latest = first.copy(value = "false")
